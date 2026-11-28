@@ -2,7 +2,8 @@
 import { build, init } from '../dist/index.js';
 
 const $ = (id) => document.getElementById(id);
-const FIXTURES = ['flat-logo.svg', 'illustrator.svg', 'text-woff2.svg'];
+// Bundled as strings so the static build (GitHub Pages) needs no files outside demo/.
+const FIXTURES = import.meta.glob('../test/fixtures/{flat-logo,illustrator,text-woff2}.svg', { query: '?raw', import: 'default', eager: true });
 let source = null, name = 'drawing', result = null;
 
 window.svg3dprint = { state: () => ({ source: !!source, result }) }; // for automated checks
@@ -52,9 +53,10 @@ async function load(text, filename) {
   await run();
 }
 
-for (const f of FIXTURES) {
+for (const [path, text] of Object.entries(FIXTURES)) {
+  const f = path.split('/').pop();
   const b = Object.assign(document.createElement('button'), { textContent: f.replace('.svg', '') });
-  b.onclick = async () => load(await (await fetch(`/test/fixtures/${f}`)).text(), f);
+  b.onclick = () => load(text, f);
   $('fixtures').append(b);
 }
 $('file').onchange = async (e) => { const f = e.target.files[0]; if (f) await load(await f.text(), f.name); };

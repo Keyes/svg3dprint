@@ -9,7 +9,7 @@
     "test": "npm run build && node --test test/*.test.mjs",
     "prepublishOnly": "npm run build",
     "demo": "vite --port 5179 --strictPort --host 127.0.0.1",
-    "demo:build": "npm run build && vite build demo --outDir ../out/demo-dist --emptyOutDir"
+    "demo:build": "npm run build && vite build demo --base ./ --outDir ../out/demo-dist --emptyOutDir"
   },
   "keywords": [
     "svg",
