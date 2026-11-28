@@ -1,4 +1,4 @@
-# svg3Dprint
+# svg3dprint
 
 [![CI](https://github.com/Keyes/svg3dprint/actions/workflows/ci.yml/badge.svg)](https://github.com/Keyes/svg3dprint/actions/workflows/ci.yml)
 [![npm](https://img.shields.io/npm/v/svg3dprint)](https://www.npmjs.com/package/svg3dprint)
@@ -8,6 +8,18 @@ Turn SVGs into multicolour 3D prints. Every colour becomes its own part, so your
 
 Runs as a CLI, as a Node library and in the browser.
 
+## Install
+
+Needs [Node.js](https://nodejs.org/) 22 or newer.
+
+```bash
+npm install -g svg3dprint      # then: svg3dprint build logo.svg
+npx svg3dprint build logo.svg  # or run it without installing
+npm install svg3dprint         # as a library in your project
+```
+
+## Quick start
+
 ```bash
 npx svg3dprint build logo.svg                    # logo.3mf, one part per colour, 1 mm thick
 npx svg3dprint build logo.svg --base 1.2         # relief: base plate + colours 0.6 mm on top
@@ -16,45 +28,13 @@ npx svg3dprint check logo.svg --report issues.svg
 npx svg3dprint build logo.svg -p my-printer.3mf   # Bambu Studio project, one filament slot per colour
 ```
 
-## Commands and options
+## Why svg3dprint
 
-| Command | What it does |
-|---|---|
-| `build <file.svg>` | Writes 3MF and/or STL (or a Bambu Studio project), then prints the printability report |
-| `check <file.svg>` | Only the printability report; exits with 1 if it finds problems |
-| `inspect <file.svg>` | Size, colours, fonts, variables and warnings of the SVG |
-
-| Option | Default | Config key | Description |
-|---|---|---|---|
-| **Layers** | | | |
-| `--thickness <mm>` | `1` | `thickness` | Thickness of every part (flat mode) |
-| `--base <mm>` | off | `base` | Relief mode: the first shape's colour becomes a base plate this thick |
-| `--relief <mm>` | `0.6` | `relief` | Relief mode: thickness of the colours on top of the base plate |
-| `--colors <n>` | off (all colours) | `colors` | Merge similar colours until at most n remain, one filament each |
-| `-c`, `--config <file>` | – | – | Read layers and options from a JSON file (see [Layer modes](#layer-modes)) |
-| **Size** | | | |
-| `--scale <factor>` | `1` | `scale` | Scale the size the SVG declares |
-| `--width <mm>` | from the SVG | `width` | Scale so the drawing is exactly this wide |
-| `--height <mm>` | from the SVG | `height` | Scale so the drawing is exactly this tall |
-| `--no-clip` | clip on | `clip: false` | Keep what lies outside the SVG viewport instead of cutting it off |
-| **Output** | | | |
-| `-o`, `--out <path>` | `<file>.3mf` | – | `file.3mf`, `file.stl` (one `file.<part>.stl` per part) or a directory |
-| `-f`, `--format <list>` | from `--out`, else `3mf` | – | `3mf`, `stl` or `3mf,stl` |
-| `-p`, `--project <3mf>` | – | `project` | Write a Bambu Studio project based on this one: its presets, one filament slot per colour |
-| `--prime-tower` | auto | – | Bambu project: prime tower on (auto = only when two colours share a layer) |
-| `--no-prime-tower` | auto | – | Bambu project: prime tower off |
-| `--report <file>` | – | – | Write the check as `.svg` (top view, problems marked) or `.json` |
-| `--var <key=value>` | – | `vars` | Value for a `{{variable}}` in the SVG; repeat for several |
-| **Check** | | | |
-| `--min-feature <mm>` | `0.35` | `check.minFeature` | Lines and gaps narrower than this are reported |
-| `--min-dot <mm>` | `0` (off) | `check.minDot` | Grow dots smaller than this so the slicer doesn't drop them |
-| `--strict` | off | `strict` | Warnings and printability problems make the command fail (no output is written) |
-| `--json` | off | – | Print the report (or `inspect` result) as JSON |
-| **Other** | | | |
-| `-h`, `--help` | | | Show the help |
-| `-v`, `--version` | | | Show the version |
-
-Options on the command line override the config file.
+- **No extra software.** Pure JavaScript and WebAssembly: no OpenSCAD, Python, Blender or Inkscape needed.
+- **Real SVGs.** Strokes, text with embedded fonts, `<use>`, CSS and clip paths are turned into geometry, not just filled paths.
+- **Checks before you print.** Lines and gaps too thin for the nozzle are reported and can be drawn on a preview.
+- **Slicer-ready.** One part per colour in a 3MF, or a Bambu Studio project with filament slots already set.
+- **Runs anywhere.** The same code works as a CLI, a Node library and in the browser.
 
 ## What you get
 
@@ -62,6 +42,14 @@ Options on the command line override the config file.
 - **Bambu Studio project**, with `-p my-printer.3mf`: the model is placed in a copy of a project you saved from Bambu Studio, so printer, process and filament presets come from there. Each colour gets its own filament slot, and the slot colours are set to match. The prime tower switches on only when two colours share a layer (flat mode); stacked colours (relief) need just one filament change and don't get one. `--prime-tower` / `--no-prime-tower` override that. Walls are set to Arachne, which prints fine detail better. The project needs at least as many filaments as the model has colours. Add them in Bambu Studio and save before using it.
 - **STL**: one file per part (`logo.<part>.stl`). STL can't store colours.
 - **Report**: after every build, a list of each part with its height, volume and printability problems. `--report issues.svg` draws a top view with problems marked: red = too thin, amber = gap too narrow (it will close up), purple = floating (a raised part with nothing beneath it). `--report issues.json` gives the same as data.
+
+## Printing it
+
+1. Open the `.3mf` in your slicer. Bambu Studio, OrcaSlicer, PrusaSlicer and Cura load it as one object made of several parts, one per colour, already in place.
+2. In the slicer's object list, give each part the filament that matches its colour.
+3. Slice and print. In flat mode the colours sit side by side, so a multi-material system (AMS, MMU) switches filaments on every layer. In relief mode (`--base`) the colours are stacked, so one filament change at the right height is enough.
+
+With a Bambu printer, `-p my-printer.3mf` skips step 2: the project already has one filament slot per colour, with the slot colours set.
 
 ## Layer modes
 
@@ -157,7 +145,77 @@ Not supported, with a warning:
 - masks, filters, markers, patterns, images
 - `<textPath>`, and dx / dy / rotate on text
 
-The badge-template extras also work: `data-max-width`, `data-max-lines`, `data-line-height`, `data-valign`, `data-case` and `data-grow` on text (see the GJ badge generator).
+### Text layout attributes
+
+Extra attributes for templates where the text changes (names, labels), so it always fits its space. User units are the SVG's own coordinates.
+
+| Attribute | On | What it does |
+|---|---|---|
+| `data-max-width` | `<text>` | Shrink the text until every line is at most this wide (user units) |
+| `data-max-lines` | `<text>` | Wrap at spaces onto up to this many lines before shrinking (default 1); `\|` forces a line break |
+| `data-line-height` | `<text>` | Distance between wrapped lines, in user units (default: the font size) |
+| `data-valign` | `<text>` | `bottom` keeps the last line at `y` and adds lines upwards (default `top`) |
+| `data-case` | `<text>`, `<tspan>` | `upper` or `lower` |
+| `data-grow` | any element | Grow the outline by this much on each side, in user units, for example to make thin text bolder |
+
+## Troubleshooting
+
+| Message | What to do |
+|---|---|
+| `Font "…" is not embedded in the SVG` | Embed the font with `@font-face` and a `data:` URI (see [Fonts](#fonts)), or convert the text to paths in your editor |
+| `width="…" has no unit; read as px` | Normal for many exports. Set the real size with `--width <mm>` or `--scale` |
+| `N colours become N parts, one filament each` | Merge similar colours with `--colors 4` (or the number of filaments you have) |
+| `hint: the model is … very small` / `larger than most beds` | The SVG's declared size is off. Use `--width <mm>` |
+| `printability: problems below 0.35 mm found` | Run with `--report issues.svg` to see where. Thicken those lines in the SVG, or try `--min-dot` for tiny dots |
+| `Gradients are printed in their first colour` | Replace gradients with flat colours if the first colour isn't what you want |
+
+## Commands and options
+
+| Command | What it does |
+|---|---|
+| `build <file.svg>` | Writes 3MF and/or STL (or a Bambu Studio project), then prints the printability report |
+| `check <file.svg>` | Only the printability report; exits with 1 if it finds problems |
+| `inspect <file.svg>` | Size, colours, fonts, variables and warnings of the SVG |
+
+| Option | Default | Config key | Description |
+|---|---|---|---|
+| **Layers** | | | |
+| `--thickness <mm>` | `1` | `thickness` | Thickness of every part (flat mode) |
+| `--base <mm>` | off | `base` | Relief mode: the first shape's colour becomes a base plate this thick |
+| `--relief <mm>` | `0.6` | `relief` | Relief mode: thickness of the colours on top of the base plate |
+| `--colors <n>` | off (all colours) | `colors` | Merge similar colours until at most n remain, one filament each |
+| `-c`, `--config <file>` | – | – | Read layers and options from a JSON file (see [Layer modes](#layer-modes)) |
+| **Size** | | | |
+| `--scale <factor>` | `1` | `scale` | Scale the size the SVG declares |
+| `--width <mm>` | from the SVG | `width` | Scale so the drawing is exactly this wide |
+| `--height <mm>` | from the SVG | `height` | Scale so the drawing is exactly this tall |
+| `--no-clip` | clip on | `clip: false` | Keep what lies outside the SVG viewport instead of cutting it off |
+| **Output** | | | |
+| `-o`, `--out <path>` | `<file>.3mf` | – | `file.3mf`, `file.stl` (one `file.<part>.stl` per part) or a directory |
+| `-f`, `--format <list>` | from `--out`, else `3mf` | – | `3mf`, `stl` or `3mf,stl` |
+| `-p`, `--project <3mf>` | – | `project` | Write a Bambu Studio project based on this one: its presets, one filament slot per colour |
+| `--prime-tower` | auto | – | Bambu project: prime tower on (auto = only when two colours share a layer) |
+| `--no-prime-tower` | auto | – | Bambu project: prime tower off |
+| `--report <file>` | – | – | Write the check as `.svg` (top view, problems marked) or `.json` |
+| `--var <key=value>` | – | `vars` | Value for a `{{variable}}` in the SVG; repeat for several |
+| **Check** | | | |
+| `--min-feature <mm>` | `0.35` | `check.minFeature` | Lines and gaps narrower than this are reported |
+| `--min-dot <mm>` | `0` (off) | `check.minDot` | Grow dots smaller than this so the slicer doesn't drop them |
+| `--strict` | off | `strict` | Warnings and printability problems make the command fail (no output is written) |
+| `--json` | off | – | Print the report (or `inspect` result) as JSON |
+| **Other** | | | |
+| `-h`, `--help` | | | Show the help |
+| `-v`, `--version` | | | Show the version |
+
+Options on the command line override the config file.
+
+### Exit codes
+
+| Code | Meaning |
+|---|---|
+| `0` | Done (`build` also returns 0 when it found printability problems, unless `--strict` is set) |
+| `1` | `check` found problems, `--strict` failed, or `inspect` hit an error |
+| `2` | Bad usage or input: unknown command or option value, unreadable file or config, build error |
 
 ## Library
 
@@ -202,19 +260,10 @@ import wasmUrl from 'manifold-3d/manifold.wasm?url'; // syntax depends on your b
 await init({ locateFile: () => wasmUrl });
 ```
 
-## Development
-
-```bash
-npm install
-npm test             # builds, then runs the tests in test/
-npm run demo         # browser demo at http://127.0.0.1:5179/demo/
-npm run demo:build   # production build of the demo into out/demo-dist
-```
-
 ## Project
 
 - [CHANGELOG.md](CHANGELOG.md): what changed in each release
-- [CONTRIBUTING.md](CONTRIBUTING.md): reporting bugs, development setup, pull requests, releases
+- [CONTRIBUTING.md](CONTRIBUTING.md): reporting bugs, development setup (`npm install`, `npm test`, `npm run demo`), pull requests, releases
 - [SECURITY.md](SECURITY.md): how to report a security problem privately
 - [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md): how we treat each other in this project
 
