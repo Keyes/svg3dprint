@@ -19,7 +19,8 @@
     .row { display: flex; gap: 8px; flex-wrap: wrap; }
     button { padding: 6px 12px; border-radius: 6px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); cursor: pointer; }
     button:disabled { opacity: .5; cursor: default; }
-    #preview { min-height: 200px; display: grid; place-items: center; background: repeating-conic-gradient(#8881 0 25%, transparent 0 50%) 0 0 / 16px 16px; border-radius: 6px; }
+    #preview { min-height: 120px; display: grid; place-items: center; background: repeating-conic-gradient(#8881 0 25%, transparent 0 50%) 0 0 / 16px 16px; border-radius: 6px; }
+    #view3d { height: 380px; border-radius: 6px; margin-bottom: 12px; background: var(--bg); cursor: grab; }
     #preview svg { max-width: 100%; max-height: 420px; height: auto; }
     table { width: 100%; border-collapse: collapse; margin-top: 12px; font-variant-numeric: tabular-nums; }
     td, th { text-align: left; padding: 4px 6px; border-bottom: 1px solid var(--line); }
@@ -47,13 +48,13 @@
       <label for="minFeature">Min feature (mm)</label>
       <input id="minFeature" type="number" value="0.35" min="0.1" step="0.05">
       <div class="row" style="margin-top:14px">
-        <button id="build" disabled>Build</button>
         <button id="dl3mf" disabled>Download 3MF</button>
         <button id="dlstl" disabled>Download STL</button>
       </div>
       <div id="status">Loading geometry kernel…</div>
     </section>
     <section>
+      <div id="view3d"></div>
       <div id="preview"></div>
       <table id="layers"></table>
       <ul id="warnings"></ul>

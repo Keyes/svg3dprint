@@ -1,10 +1,12 @@
 // Uses the library the way a consumer would: the built package, bundled by Vite with no extra config.
 import { build, init } from '../dist/index.js';
+import { createView } from './view3d.js';
 
 const $ = (id) => document.getElementById(id);
 // Bundled as strings so the static build (GitHub Pages) needs no files outside demo/.
 const FIXTURES = import.meta.glob('../test/fixtures/{flat-logo,illustrator,text-woff2}.svg', { query: '?raw', import: 'default', eager: true });
 let source = null, name = 'drawing', result = null;
+const view = createView($('view3d'));
 
 window.svg3dprint = { state: () => ({ source: !!source, result }) }; // for automated checks
 
@@ -18,7 +20,6 @@ function download(data, filename, type) {
 async function run() {
   if (!source) return;
   $('status').textContent = 'Building…';
-  $('build').disabled = true;
   const t0 = performance.now();
   try {
     const width = parseFloat($('width').value);
@@ -29,6 +30,7 @@ async function run() {
     });
     const ms = performance.now() - t0;
     $('preview').innerHTML = result.previewSvg();
+    view.show(result.toSTL().map((f, i) => ({ data: f.data, color: result.layers[i].color })));
     const [x, y, z] = result.size;
     $('layers').innerHTML = '<tr><th>Part</th><th>z (mm)</th><th>Volume</th><th>Check</th></tr>' + result.layers.map((l) => {
       const { thin, gaps, floating } = l.issues;
@@ -42,8 +44,6 @@ async function run() {
     result = null;
     $('status').textContent = `Error: ${e.message}`;
     console.error(e);
-  } finally {
-    $('build').disabled = false;
   }
 }
 
@@ -60,14 +60,14 @@ for (const [path, text] of Object.entries(FIXTURES)) {
   $('fixtures').append(b);
 }
 $('file').onchange = async (e) => { const f = e.target.files[0]; if (f) await load(await f.text(), f.name); };
-$('build').onclick = run;
+// Rebuild whenever a setting changes; there is no separate Build step.
+for (const id of ['mode', 'width', 'minFeature']) $(id).onchange = run;
 $('dl3mf').onclick = async () => download(await result.to3MF(name), `${name}.3mf`, 'model/3mf');
 $('dlstl').onclick = () => { for (const f of result.toSTL()) download(f.data, `${name}.${f.name}.stl`, 'model/stl'); };
 
 const t0 = performance.now();
 init().then(() => {
   $('status').textContent = `Geometry kernel ready (${(performance.now() - t0).toFixed(0)} ms). Pick an SVG.`;
-  $('build').disabled = false;
 }, (e) => {
   $('status').textContent = `Geometry kernel failed to load: ${e.message}`;
   console.error(e);
