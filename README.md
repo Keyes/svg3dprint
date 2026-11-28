@@ -8,6 +8,8 @@ Turn SVGs into multicolour 3D prints. Every colour becomes its own part, so your
 
 Runs as a CLI, as a Node library and in the browser.
 
+**[Try it in your browser](https://keyes.github.io/svg3dprint/)**: drop in an SVG, see the parts in 3D, download 3MF or STL. Nothing is uploaded.
+
 ## Install
 
 Needs [Node.js](https://nodejs.org/) 22 or newer.
